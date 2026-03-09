@@ -1,0 +1,174 @@
+1. Paxos (simple idea)
+
+Paxos
+
+Problem Paxos solves
+
+You have several servers and they must agree on one value, even if some servers crash.
+
+Example:
+
+5 servers must agree on the next command in a distributed database.
+
+Possible proposals:
+
+Server A: "SET X = 1"
+
+Server B: "SET X = 2"
+
+All servers must eventually agree on one command.
+
+Paxos rule (core idea)
+
+A value is chosen when a majority of servers accept it.
+
+Example with 5 servers:
+
+Majority = 3
+
+So if 3 servers accept a value, that value wins.
+
+Simple Paxos example
+
+Servers:
+A, B, C, D, E
+
+Goal: decide the next command.
+
+Step 1 — proposer suggests value
+
+Server A proposes:
+
+value = "SET X = 1"
+proposal number = 10
+
+It asks servers:
+
+"Will you consider proposal #10?"
+
+Step 2 — majority promises
+
+Servers B, C, D reply:
+
+"Yes, we promise not to accept smaller proposal numbers."
+
+Now A has 3 promises → majority.
+
+Step 3 — send the value
+
+A now sends:
+
+accept proposal #10
+value = SET X = 1
+
+Servers B, C, D accept it.
+
+Step 4 — value chosen
+
+Because a majority accepted, the system decides:
+
+SET X = 1
+
+Even if some servers disagree or crash, the decision cannot change.
+
+Key intuition of Paxos
+
+Think of Paxos like voting with rules:
+
+many servers propose values
+
+proposals have numbers
+
+majority decides
+
+once majority accepts → final
+
+2. CT Consensus (Consensus + Transactions)
+
+Consensus + Transactions (CT)
+
+CT is not a specific algorithm like Paxos.
+
+It’s more like a system design pattern.
+
+Idea:
+
+Use consensus to decide order of operations, then run them as transactions.
+
+Simple CT example
+
+Imagine a bank database replicated on 3 servers.
+
+Servers:
+
+S1
+S2
+S3
+
+User sends request:
+
+transfer $10 from Alice to Bob
+Step 1 — agree on the order (consensus)
+
+Servers first run consensus (often Paxos) to agree:
+
+operation #101 = transfer $10 Alice → Bob
+
+Now all servers agree this is the next operation.
+
+Step 2 — execute transaction
+
+Each server executes the transaction:
+
+Alice -= 10
+Bob += 10
+
+Because all servers agreed on the same order, their databases stay identical.
+
+Intuition
+Paxos
+
+Focus:
+
+agree on ONE value
+
+Example:
+
+next command = SET X = 1
+CT
+
+Focus:
+
+agree on a sequence of transactions
+
+Example:
+
+1: transfer $10
+2: withdraw $5
+3: deposit $20
+
+Consensus ensures every server sees the same order.
+
+Simple analogy
+Paxos
+
+Friends deciding dinner:
+
+5 friends vote
+majority chooses pizza
+CT
+
+Friends deciding a schedule of meals:
+
+Monday: pizza
+Tuesday: sushi
+Wednesday: tacos
+
+They use voting each time to decide the next meal.
+
+Short summary
+	Paxos	CT
+Goal	agree on one value	agree on ordered transactions
+Level	algorithm	system design
+Used for	replicated logs	distributed databases
+Often uses	majority voting	Paxos/Raft internally
